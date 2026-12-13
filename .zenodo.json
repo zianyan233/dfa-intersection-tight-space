@@ -1,0 +1,20 @@
+{
+  "title": "Tight nondeterministic space bounds for intersection of explicit binary automata",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "For explicit complete binary DFA intersection with a growing number of automata, we prove matching nondeterministic workspace bounds by input bits and by total states, and matching exponents for worst-case shortest common words, even when there is only one common word. The decision lower bound is a separate space-diagonalization and a logspace reduction; it does not follow from long witnesses. This refines Wehar’s explicit-table bound. The fixed-number-of-automata time problem is not addressed.",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "automata intersection",
+    "nondeterministic space",
+    "shortest witnesses",
+    "Lean 4"
+  ]
+}

@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.97in,top=0.88in,bottom=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Int}{{\normalfont\textsc{DFA-Int}}}
+\newcommand{\Zq}{\mathbb Z/q\mathbb Z}
+\newcommand{\op}[1]{\mathsf{#1}}
+\newcommand{\spaceN}{\mathsf{NSPACE}}
+\title{Tight nondeterministic space bounds for\\intersection of explicit binary automata}
+\author{Yuanhongde Wang}
+\date{}
+\hypersetup{pdftitle={Tight nondeterministic space bounds for intersection of explicit binary automata},pdfauthor={Yuanhongde Wang}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a list of complete binary deterministic finite automata, decide whether some word is accepted by all of them. For explicit transition tables with total bit length $n$, the problem has a nondeterministic $O(n\log\log n/\log n)$ space algorithm and has no nondeterministic $o(n\log\log n/\log n)$ space algorithm. In terms of the sum $N$ of the numbers of states, the corresponding scale is $N(\log\log N)^2/\log N$. The logarithm of the worst-case shortest common word length has the same two scales, even if the intersection must be a singleton. The construction uses a $q$-valued register with $q^q$ possible addresses and just $3q+2$ states over a fixed instruction alphabet. A moving zero lets the register check an address without storing its datum and a comparison counter simultaneously.
+\end{abstract}
+
+\section{Model and statements}
+
+The number of automata is part of the input. Their common alphabet is $\bits$. A table with $m\ge 1$ states numbered $0,\ldots,m-1$ has a header $1^m0$, an $m$-bit accepting mask, then the initial state and the two targets of each row in order. Each state field has $w(m)=\lceil\log_2 m\rceil$ bits; a field of length zero means state zero. The table costs
+\[
+ b(m)=(2m+1)(1+w(m)) \quad\text{bits}.
+\]
+Concatenate the tables. Invalid bit strings are rejected. The empty list accepts every word. Write $n=\sum_i b(m_i)$ and $N=\sum_i m_i$. State bounds below are for valid tables; one may charge malformed strings their bit length. The machine model has read-only input, fixed alphabets and a fixed finite number of work tapes. Space counts work cells in the worst case over branches, up to constant factors. All logarithms are binary; the following functions can be extended by positive constants on small arguments:
+\[
+ F(n)=\frac{n\log\log n}{\log n},\qquad
+ G(N)=\frac{N(\log\log N)^2}{\log N}.
+\]
+
+\begin{theorem}\label{th:main}
+For each of the two choices $(B,H)=(n,F),(N,G)$:
+\begin{enumerate}
+\item \Int{} is decidable in nondeterministic space $O(H(B))$, and no nondeterministic machine decides it in space $o(H(B))$.
+\item Over nonempty intersections with budget at most $B$, the maximum length of a shortest common word is $2^{\Theta(H(B))}$. The same holds if one considers only singleton intersections.
+\end{enumerate}
+\end{theorem}
+
+These are different lower bounds. A long witness does not imply that an algorithm has to store, or even search for, such a witness. Part 1 uses an independent simulation of a fixed language and a diagonal argument. It is not a pointwise lower bound at every input length.
+
+\paragraph{Comparison.}
+Wehar~\cite{wehar14,wehar26} studies intersection non-emptiness with input measured in bits. The explicit-table lower bound in~\cite[Theorem~4]{wehar26} excludes $o(n/(\log n\log\log n))$ nondeterministic space. Remark~5 proposes grouping cells for position checks; Remark~6 discusses a succinct model in which full transition graphs need not be encoded. Here the address and the working datum share states, while the graph is still written out. Theorem~\ref{th:main} concerns an unbounded list, not a fixed number of automata or a succinct encoding. This refines quantitative bounds; it does not settle the unconditional fixed-list-length time question in~\cite[Section~7]{wehar26}.
+
+\section{Packing the product}
+
+Discard later occurrences of bit-for-bit equal descriptors. Let $L=\sum_i w(m_i)$ over the retained list. A state of the direct product uses $L$ bits. A shortest path to an accepting state can be chosen without repetitions, so if the intersection is nonempty it contains a word of length at most $\prod_i m_i\le 2^L$.
+
+Here is a useful finite estimate. Charge an automaton either $c_i=b(m_i)$ or $c_i=m_i$. Choose integers $r\ge1$ and $u=\lceil\log r\rceil$. If $c_i<r$ then $w(m_i)\le u$. Otherwise
+\[
+ c_i\le r(1+\lfloor c_i/r\rfloor)\le 2^{u+\lfloor c_i/r\rfloor},
+ \qquad r w(m_i)\le (u+1)c_i.
+\]
+If the descriptors of all small automata have at most $D$ bits, at most $3^D$ of them remain: pad the shorter bit strings with a third symbol. Thus
+\begin{equation}\label{eq:cost}
+ rL\le 3^D r u+(u+1)\sum_i c_i .
+\end{equation}
+For bits choose $r=\lfloor(\log n)/8\rfloor$, $D=r$. For states choose $r=\lfloor(\log N)/(32\log\log N)\rfloor$, $D=(2r+1)(1+u)$. For all sufficiently large budgets $3^D\le \sqrt B$ in the respective case. In both cases $u=O(\log\log B)$, so \eqref{eq:cost} gives $L=O(H(B))$.
+
+To decide the problem, check the encoding, initialize the product, and test it before guessing the first symbol. Then guess letters one at a time, updating the state vector and checking acceptance, with an $(L+1)$-bit length counter that stops at $2^L$. During each pass discover first occurrences again by comparing with earlier descriptors on the input tape. Nested scans need only a constant number of $O(\log(n+2))$-bit positions. No list of offsets or of the discarded descriptors is stored. The same procedure computes $L$ beforehand. In the state measure, $n=O(N\log(N+2))$ on valid inputs. This proves both upper bounds.
+
+The fixed alphabet matters for the state bound. With $k$ letters and $k$ three-state bit automata, letter $i$ can require all lower bits to be one and reset them, require bit $i$ to be zero and set it, and leave higher bits alone. A failed requirement goes permanently to the third state. Starting at zero and accepting only all ones gives a singleton of length $2^k-1$. This does not contradict the binary statement.
+
+\section{An addressable register}
+
+Take $q\ge 2$ and use residues in $\Zq$, represented in $[0,q-1]$. An address is a function $f:\Zq\to\Zq$. The automaton for $f$ has ordinary states $D_z$, selected states $S_z$, scratch states $T_z$, one temporary failure state $U$, and one permanent sink $\bot$. There are $3q+2$ states. Its start state is $D_z$ for its initial datum $z$; every state except $\bot$ is accepting. Every transition not specified below is an identity, including those on $\op{idle}$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Letter & Nontrivial part of the transition\\
+\midrule
+$\op{probe}$ & $D_0\mapsto T_0$\\
+$\op{next},\op{read},\op{prev}$ & $T_z\mapsto T_{z+1},T_{f(z)},T_{z-1}$, respectively\\
+$\op{check}$ & $T_z\mapsto U$ for $z\ne0$\\
+$\op{close}$ & $T_z\mapsto S_0$, $U\mapsto D_0$\\
+$\op{turn}$ & $D_z\mapsto D_{z+1}$, $S_z\mapsto S_{z+1}$\\
+$\op{less},\op{more}$ & $S_z\mapsto S_{z-1},S_{z+1}$, respectively\\
+$\op{guard}$ & $S_z\mapsto\bot$ for $z\ne0$\\
+$\op{drop}$ & $S_z\mapsto D_z$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For an address $g$, use concatenation in increasing order in the following formulas:
+\begin{align*}
+ R(g)&=\op{probe}\ \prod_{i=0}^{q-1}
+ \left(\op{next}^{\,i}\ \op{read}\ \op{prev}^{\,g(i)}\ \op{check}\right)
+ \ \op{close}\ \op{turn},\\
+ P(g,d,e)&=R(g)^q\ \op{less}^{\,d}\ \op{guard}\ \op{more}^{\,e}\ \op{drop}.
+\end{align*}
+
+\begin{lemma}\label{lem:bank}
+Starting in $D_z$, packet $P(g,d,e)$ ends in $D_z$ if $f\ne g$, in $D_e$ if $f=g$ and $z=d$, and in $\bot$ otherwise.
+\end{lemma}
+\begin{proof}
+Only an ordinary zero enters scratch. At coordinate $i$, a successful test arrives at $T_{f(i)-g(i)}$ just before $\op{check}$; a mismatch waits in $U$ for $\op{close}$. Thus a probed zero becomes selected exactly on an address match. In the $q$ turns every initial datum reaches zero before a probe, and the turns restore the datum modulo $q$. A selected register remains selected. The suffix checks and rewrites only that register.
+\end{proof}
+
+For $K\le q^q$ use the first $K$ distinct addresses
+\[
+ f_i(j)=\lfloor i/q^j\rfloor\bmod q\qquad(0\le i<K).
+\]
+A request $(i,d,e)$ reads $d$ and writes $e$ at register $i$. Call a list of requests legal when all the reads agree with the current data. By induction the bank accepts the packet stream of a list if and only if the list is legal; a first false read leaves a permanent sink. The bank \emph{alone} need not reject malformed streams or a claimed address outside the bank. Producing exactly the right syntax is the next step.
+
+\section{Checking a program by small automata}\label{sec:compile}
+
+A fixed finite program has $p$ control states, one head on $W\ge1$ binary work cells, and a finite alphabet $A$ of $t\ge1$ labeled instructions. An instruction includes its source and target controls, the expected bit, its replacement, a head motion and one output letter from the table above. Motions at an endpoint may be clipped; the programs below do not need to step off their tape. An optional guard may check a static tag of the current position. Tags come from a fixed finite set and are computable from the position and the parameters. Ordinary work-tape programs need no such tags. Nondeterminism consists of a choice among enabled instructions. No instruction can read a bank register: old data are always \emph{guessed}. We use only complete finite runs ending in a final control state.
+
+For each work cell $j$ use a checker with states $(p',z,b)$ giving a control, the current head position and the bit of cell $j$, plus a rejecting sink. Initialize these from the program's starting configuration. Every checker verifies the source control and guard on a claimed instruction; if $z=j$ it also checks the read and updates its bit. All advance the head and control as specified. They accept only at final controls. There are $2pW+1$ states per checker. In the bank, each instruction simply applies its output letter.
+
+\begin{lemma}\label{lem:simulate}
+The accepted instruction strings are precisely the accepting runs of the program whose emitted letters, omitting $\op{idle}$, pass the bank.
+\end{lemma}
+\begin{proof}
+At the start all head and control copies agree and each checker holds the correct bit. If a claimed instruction is illegal, either every checker detects the source or guard failure, or the checker under the head detects the incorrect bit. Otherwise the same invariant holds after the step. The initial head guarantees there is at least one checker. Finally, $\op{idle}$ leaves every bank state unchanged.
+\end{proof}
+
+\paragraph{Reduction to binary.}
+Number the instructions $0,\ldots,t-1$ and encode $a$ by $1^a0$. A checker or bank automaton with $m$ states becomes a binary automaton with $tm+1$ states: pair its state with a pending count in $0,\ldots,t-1$ and add a sink for overflow. A zero applies the pending letter and clears the count. Accept only with count zero and the original state accepting. Consequently no unfinished or malformed code can be accepted; decoding is unique, every instruction string has one encoding, and length never decreases. The total numbers of states and bits are exactly
+\begin{align}
+ N &= K a_q + W c_W, &
+ n &= K b(a_q)+W b(c_W),\label{eq:exact}\\
+ a_q&=t(3q+2)+1,& c_W&=t(2pW+1)+1.\nonumber
+\end{align}
+We count the entire tables, including unreachable states. In particular the auxiliary program is not a free promise about the intersection.
+
+\section{A source language with a uniform space gap}\label{sec:diagonal}
+
+For clarity we give the diagonal argument rather than deriving a decision lower bound from word lengths. We use the inductive counting method of Immerman and Szelepcs\'enyi~\cite{immerman,sz}.
+
+Use a standard effective binary encoding of nondeterministic machines with one read-only binary input tape with two endmarkers and one initially zero, semi-infinite binary work tape with a recognizable left end. The transition table is explicit, including a unary number of states and a list of instructions with bounded state indices. For example encode an integer $a$ by $1^a0$ and list a state count, an instruction count and a tuple of integers of fixed arity per instruction: source, input symbol, work bit, left-end test, written bit, input and work motions, target. Number the start and accepting states zero and one, require at least two states, and reject out-of-range fields. Each head starts at the leftmost position of its tape. A move off the left end or past the input end is clipped. Further work cells to the right are available on the unrestricted machine.
+
+Parse $x=1^\ell 0\,e\,y$, with $|e|=\ell$ and $e$ such a description of $M$; $y$ is arbitrary. Invalid encodings are outside $D$. For valid inputs of length $s$, put $x$ in $D$ if and only if $M$ has \emph{no} accepting run on this very $x$ confined to the first $s$ work cells. An edge leaving that work interval is omitted, not clipped.
+
+\begin{lemma}\label{lem:diag}
+$D$ is in $\spaceN(O(s))$ and no nondeterministic $o(s)$ space machine decides $D$.
+\end{lemma}
+
+\begin{proof}
+A valid description is checked by scans and $O(\log(s+2))$-bit counters. If $M$ has $a$ states, there are exactly
+\[
+ V=a(s+2)s\,2^s\le s^2(s+2)2^s
+\]
+configuration records: a state, an input head, one work head and $s$ work bits. In particular there is no factor $s^s$ from an input-dependent number of heads or work symbols. A record, a counter up to $V$ and transition checks by rescanning $e$ all take $O(s)$ space, uniformly over $e$. The read-only input of the simulated machine is not guessed: look up the indicated symbol of $x$.
+
+Let $S_i$ be the configurations reachable within $i$ steps and $c_i=|S_i|$, with $c_0=1$. Given the correct $c_i$, compute $c_{i+1}$ by scanning all candidates $v$. For each $v$ start a fresh canonical enumeration of the $V$ records $u$. Guess which $u$ are in $S_i$, certify each positive guess by a path of at most $i$ steps from the start, and require exactly $c_i$ positive guesses. No record occurs twice in that scan. Every successful scan therefore selects all and only $S_i$, and such a scan exists. Count $v$ just when a selected $u$ equals $v$ or has an edge to it. All guesses are streamed, so the procedure stores only a constant number of records, flags and counters. Iterate to $V$ and make one more such enumeration selecting $S_V$; accept exactly if it contains no accepting record. Removing cycles shows that the test is exact. Every branch can be bounded by the indicated finite loops.
+
+For the separation, a fixed machine with a constant number of work tapes and a fixed finite work alphabet can be normalized to one binary work tape at constant-factor space cost plus $O(1)$: store tracks in fixed-width blocks, mark their head positions and the end of the used region, and simulate a step by sweeps. A constant number of extra input heads, if present, can instead be represented by $O(\log(s+2))$ bits. Thus an $o(s)$ decider for $D$ gives an encoded machine $M$ using at most $s$ binary cells on every branch for all sufficiently large $s$. Pad its own description by $y$ to any such length. On that string, unrestricted acceptance and bounded acceptance agree, but the definition of $D$ makes the two opposite for a decider of $D$. This is a contradiction.
+\end{proof}
+
+\section{Simulation at the required input scale}
+
+\paragraph{Source tape.}
+Fix the decider in Lemma~\ref{lem:diag}. Using fixed tracks and sweeps as above, also store the input and its head on the simulated tape. This gives a fixed machine with a single binary tape of $T=Cs$ cells for a suitably large constant $C$ and $s\ge2$. Its initial bits are computable from $x$ and a cell index in $O(\log s)$ space: they are input bits, initial markers, or blanks in a fixed-width block encoding. Normalize an accepting control to have no outgoing transitions. Each step reads one bit, writes one bit, changes control, and moves by at most one. Boundary tests can use head positions $0,T-1$. This reduction does not give the verifier a second copy of the input; its contents enter only through the initial register states.
+
+\paragraph{Choice of parameters.}
+Set $r=\lceil\log T\rceil$. Take the least $h\ge1$ with $h2^h\ge r$, put $q=2^h$ and $K=\lceil T/h\rceil$. Then
+\[
+ r\le hq\le 4r,\quad h=\Theta(\log r),\quad
+ K\le T\le 2^r\le q^q,\quad T\le hK\le2T .
+\]
+Indeed for $h\ge2$, $(h-1)2^{h-1}<r$ and $2h/(h-1)\le4$; $h=1$ is immediate. Also $h\le\max(1,\lceil\log r\rceil)$ and $r\le h2^h\le2^{2h}$. Needing $q^q$ \emph{possible} addresses is harmless: only $K$ are used. Pad the tape by zeros to $hK$ bits but keep its legal head positions below $T$.
+
+\begin{lemma}\label{lem:reduction}
+There is a deterministic logspace transducer taking $x$ to a binary table list with nonempty intersection exactly when $x\in D$, and
+\begin{equation}\label{eq:sizes}
+ n=O\left(\frac{s\log s}{\log\log s}\right),\qquad
+ N=O\left(\frac{s\log s}{(\log\log s)^2}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Block $i$ is register $i$ in little-endian bit order. A fixed auxiliary program stores the simulated finite control and head position $j$, initially those of the source machine. It knows $T,h,q,K$ on its own short tape. Use this loop:
+\begin{enumerate}
+\item If the simulated state is accepting, finish. Otherwise compute $i=\lfloor j/h\rfloor$ and $\rho=j\bmod h$. Guess an $h$-bit digit $d$.
+\item Choose a source transition allowed on bit $\rho$ of $d$ and at the simulated head position. If none is possible, reject. Let $e$ be $d$ with just bit $\rho$ overwritten by that transition.
+\item Emit $P(f_i,d,e)$ and update the simulated control and head as prescribed. Do not allow a move outside the simulated tape beyond the prescribed boundary convention. Repeat.
+\end{enumerate}
+A fixed binary work-tape program can implement this loop with $W=O(\log s)$ cells. Use fixed many fields of $O(\log s)$ bits for parameters, positions, digits, carries, and loop indices. To emit a packet, repeat $q$ times: emit a probe, sweep $a=0,\dots,q-1$, emit $a$ next letters and one read, compute digit $\lfloor i/q^a\rfloor\bmod q$ by shifting $ha$ places (zero beyond the stored binary representation), emit that many prev letters and one check, then after the sweep emit close and turn. Finally emit the indicated less, guard, more and drop suffix. Unary repetitions use a binary countdown. Arithmetic, scans, temporary storage and choices not emitting a letter output $\op{idle}$. Field boundaries and the finite work alphabet are implementable by a constant number of binary tracks. The instruction set, including the code for the fixed source machine, does not depend on $s$.
+
+Before the bank checks, the outputs of accepting program traces, after erasing $\op{idle}$, are precisely the packet streams of syntactically accepting source runs with arbitrary guessed block reads. In one direction inspect the loop; in the other choose the indicated bits and transitions, using the deterministic arithmetic to emit each packet. Source nondeterminism is shared through the instruction letter, not guessed independently by different checkers. By Lemmas~\ref{lem:bank} and~\ref{lem:simulate}, a surviving trace has the correct block at every read. The written block agrees with the bit update, leaving every other bit alone. Induction identifies the simulated configuration throughout. Conversely an accepting source run gives an accepted instruction string by guessing its actual block values. The binary translation preserves both implications, including the case of an immediate halt.
+
+For the transducer, compute $T,r,h,q,K,W$ with $O(\log s)$-bit integers by doubling, division and counting. The chosen tape layout can use a fixed multiple of $1+\lceil\log T\rceil$ cells, its initialization generated by position. Enumerate the $K$ register tables and the $W$ checker tables; in each, enumerate the binary states in the fixed product numbering of Section~\ref{sec:compile}. Compute initial states, mask bits and transition targets directly from the row index. A register lookup uses the digit formula above; a helper uses the current position and the fixed instruction table. The output is write-only: neither a tape image of length $T$ nor the table list is materialized in workspace. This is a uniform deterministic logspace transducer. Finitely many exceptional short inputs can be handled separately.
+
+For (\ref{eq:exact}) we pay $O(W^2)$ auxiliary states and $O(W^2\log(W+2))$ auxiliary bits. Since $p,t$ are constants, the bank costs
+\[
+ O(Kq)=O(sr/h^2)\ \text{states},\qquad
+ O(Kq\log q)=O(sr/h)\ \text{bits}.
+\]
+This proves \eqref{eq:sizes} with full binary tables.
+\end{proof}
+
+\paragraph{Transfer.}
+Both $F$ and $G$ are eventually increasing. Substitution of the upper bounds in \eqref{eq:sizes} gives $F(n)=O(s)$ and $G(N)=O(s)$, and both output measures tend to infinity with $s$ since $K$ does. Suppose the decision bound were $o(F(n))$, or $o(G(N))$ in the state model. Simulate the decider with an index for its input head; answer a request for any output bit by rerunning the transducer from the beginning and counting positions. This costs $O(\log s)$ extra space including endmarker checks. The simulated workspace is $o(s)$, uniformly over inputs of length $s$; no monotonicity of a hypothetical running-space bound is needed. This contradicts Lemma~\ref{lem:diag} and proves part 1.
+
+\begin{corollary}\label{cor:time}
+On deterministic multitape Turing machines the explicit bit problem has no time bound $o(n^2(\log\log n)^2/(\log n)^3)$.
+\end{corollary}
+\begin{proof}
+By Williams~\cite[Theorem~1.1]{williams}, time $t(n)\ge n$ implies deterministic space $O(\sqrt{t(n)\log t(n)})$. Increase a putative time bound to at least $n$ if necessary. Its logarithm is $O(\log n)$, so the simulation uses $o(F(n))$ space, also a nondeterministic space upper bound. This contradicts part 1. The conclusion is for that simulation model, not for a random-access machine.
+\end{proof}
+
+\section{Singleton intersections}
+
+Use the same parameters with $T=s$ and initialize all $K$ registers at zero. Replace the source simulator by the following fixed program, starting with $i=0$:
+\begin{enumerate}
+\item Guess the $h$ bits of $d$, set $e=(d+1)\bmod q$ and emit $P(f_i,d,e)$.
+\item If $e\ne0$, set $i=0$. If $e=0$ and $i<K-1$, increment $i$. If $e=0$ and $i=K-1$, halt accepting. Repeat unless halted.
+\end{enumerate}
+The $h$ bit choices are canonical (one branch per bit string); all other instructions are deterministic, with no outgoing instruction at the halt. A complete common word must therefore follow the unique true reads. Conversely those reads do give a finite accepting run: each visit starting at index zero performs one base-$q$ increment with carries, terminating only on the first overflow. There are $q^K$ such increments, each with at least one request. Equivalently, to overflow the highest digit, the lower digits must overflow $q$ times, returning to zero each time. This gives the same induction from one digit. Since every packet contains a guard, and the binary code never shortens a word, the unique word has length at least $q^K\ge 2^s$. Its construction never enumerates the word to write the input tables.
+
+The bounds \eqref{eq:sizes} still hold. For every sufficiently large bit budget $B$ take $s=\lfloor cF(B)\rfloor$ for a small fixed $c>0$; for state budget $B$ take $s=\lfloor cG(B)\rfloor$. In either case $\log s\sim\log B$ and $\log\log s\sim\log\log B$, so the corresponding table measure is at most $B$ by taking $c$ below the reciprocal of twice the implicit constant. This gives the matching lower bound for every large budget, not just a sparse subsequence. Part 2 follows.
+
+\section{Scope of verification}
+
+The accompanying Lean development verifies the finite combinatorial arguments. In particular, it proves the packet formula, legality of complete streams, the per-cell controller simulation, binary compilation including rejection of malformed strings, and the equivalences for bit updates and overflowing counters. The machine and counter interface theorems take an \emph{explicit hypothesis} that the auxiliary program emits the specified syntactic traces. The singleton interface also requires uniqueness of the emitting computation on a successful stream. The loops above justify these hypotheses in the paper. The development also proves the finite product path bound, descriptor packing estimates, base-$q$ address injection, size inequalities and the semantic correctness of the inductive counting certificates.
+
+The construction of work-tape programs from pseudocode, their resource bounds, the diagonal machine model, asymptotic analysis, transducer uniformity, and the external simulation used in Corollary~\ref{cor:time} are not end-to-end formalized complexity theory. The accompanying scripts check all small register updates in a stated range and search reachable products for concrete finite controllers. These checks do not replace the unbounded proofs.
+
+\section{A finite reproduction}\label{sec:test}
+The script \texttt{verification/controller.py} instantiates a second, more explicit program for Section~7. It even works for $q$ not a power of two. It uses 28 control states and 458 instruction letters independent of $q,K$. To simplify inspection of its sweeps it takes $W=q^2+2q+2$ cells instead of a binary counter layout. The resulting auxiliary cost is still polylogarithmic in $s$ for the parameter choice of Section~6.
+
+Between two endmarkers are $q$ guess positions, $q$ repetition flags and a $q$-by-$q$ array. Array row $i$ holds a one-hot digit $f_j(i)$ of the current register address $j$, initially zero. Its static tags indicate the first and last columns, the columns less than $i$, and the target column $f_{K-1}(i)$. A run marks one guess position $d$. For each repetition it marks another flag and sweeps the array, emitting one round by counting the columns less than the row number and the columns before the active digit. After all flags are marked it clears them, emits the read and write suffix with $e=(d+1)\bmod q$ using the guess mark, and clears the guess. For $e\ne0$ it resets all address digits. On a wrap, it halts if all marked digits equal the targets and otherwise increments the array with carries from row zero. The only choice is the single guess position.
+
+The search explores the synchronized product at instruction boundaries. A wrong control, position tag, or read is rejected by a local checker, and an incorrect bank guard can never be repaired. The remaining transitions are explored exhaustively. Reverse reachability from acceptance, an acyclicity test on the retained part and exact path counting certify one accepting instruction string per instance. Unique decoding then gives exactly one binary word.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$q$ & $K$ & Work cells & Reached & On accepting paths & Word length in bits\\
+\midrule
+2 & 4 & 10 & 4,121 & 2,336 & 390,486\\
+3 & 4 & 17 & 55,763 & 21,083 & 3,327,489\\
+4 & 3 & 26 & 101,808 & 28,350 & 4,291,782\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table gives three of nine test cases. They check the construction, not its asymptotic efficiency: full explicit descriptions of these small examples are longer than the accepted words.
+
+\begin{thebibliography}{9}
+\bibitem{wehar14}
+M. Wehar. Hardness results for intersection non-emptiness.
+\emph{ICALP 2014}, LNCS 8573, pp.~354--362, 2014.
+
+\bibitem{wehar26}
+M. Wehar. Unconditional time and space complexity lower bounds for intersection non-emptiness.
+\href{https://arxiv.org/abs/2512.00297v2}{arXiv:2512.00297v2}, March 2026.
+
+\bibitem{immerman}
+N. Immerman. Nondeterministic space is closed under complementation.
+\emph{SIAM Journal on Computing} 17(5), 935--938, 1988.
+\href{https://doi.org/10.1137/0217058}{doi:10.1137/0217058}.
+
+\bibitem{sz}
+R. Szelepcs\'enyi. The method of forced enumeration for nondeterministic automata.
+\emph{Acta Informatica} 26, 279--284, 1988.
+
+\bibitem{williams}
+R. R. Williams. Simulating time with square-root space. \emph{STOC 2025}, pp.~13--23, 2025.
+\href{https://doi.org/10.1145/3717823.3718225}{doi:10.1145/3717823.3718225}.
+Theorem numbering follows \href{https://arxiv.org/abs/2502.17779}{arXiv:2502.17779}.
+\end{thebibliography}
+\end{document}

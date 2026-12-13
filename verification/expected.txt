@@ -1,0 +1,10 @@
+q=1 addresses=1 states=5 exhaustive updates=1
+q=2 addresses=4 states=8 exhaustive updates=128
+q=3 addresses=27 states=11 exhaustive updates=19683
+q=4 addresses=256 states=14 exhaustive updates=4194304
+synchronous helper transitions: 2304
+binary syntax inputs: 32767
+reachability accept-set tests: 12288
+explicit binary-table descriptors: 17626
+packing inequalities: 239600
+power-of-two budgets through exponent 4096: PASS

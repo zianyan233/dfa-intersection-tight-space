@@ -1,0 +1,27 @@
+{
+  "title": "Tight nondeterministic space bounds for intersection of explicit binary automata",
+  "authors": [
+    {
+      "given-names": "Yuanhongde",
+      "family-names": "Wang",
+      "orcid": "https://orcid.org/0009-0002-0915-1481"
+    }
+  ],
+  "date": "2026-12-13",
+  "status": "preprint",
+  "version": "1.1.0",
+  "license": "MIT",
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "abstract": "For explicit complete binary DFA intersection with a growing number of automata, we prove matching nondeterministic workspace bounds by input bits and by total states, and matching exponents for worst-case shortest common words, even when there is only one common word. The decision lower bound is a separate space-diagonalization and a logspace reduction; it does not follow from long witnesses. This refines Wehar’s explicit-table bound. The fixed-number-of-automata time problem is not addressed.",
+  "verification": "Lean 4.33.1 + Mathlib verifies the automaton and combinatorial proof core; 92 standard-only axiom probes. Exact Python and independent replay; complexity-class transfer proved in the paper.",
+  "aiDisclosure": "AI tools assisted mathematical exploration, drafting and Lean formalization. Independent preprint; not peer reviewed.",
+  "sourceVenue": "Wehar preprint",
+  "sourceUrl": "https://arxiv.org/pdf/2512.00297v2#page=5",
+  "problemSources": [
+    {
+      "label": "Wehar · arXiv v2 §4, Theorem 4 (prior space bound)",
+      "url": "https://arxiv.org/pdf/2512.00297v2#page=5"
+    }
+  ]
+}

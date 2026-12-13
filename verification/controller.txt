@@ -1,0 +1,10 @@
+PCs=28 letters=458
+q=2 K=1 W=10 reachable=269 live=150 bad=2 outputs=38 sole_word_bits=22816 table_bits=97732313
+q=2 K=2 W=10 reachable=813 live=456 bad=6 outputs=118 sole_word_bits=73138 table_bits=97827616
+q=2 K=3 W=10 reachable=1935 live=1102 bad=14 outputs=278 sole_word_bits=185200 table_bits=97922919
+q=2 K=4 W=10 reachable=4121 live=2336 bad=30 outputs=602 sole_word_bits=390486 table_bits=98018222
+q=3 K=2 W=17 reachable=5552 live=2084 bad=24 outputs=489 sole_word_bits=323550 table_bits=297085552
+q=3 K=3 W=17 reachable=18056 live=6785 bad=78 outputs=1605 sole_word_bits=1059483 table_bits=297226658
+q=3 K=4 W=17 reachable=55763 live=21083 bad=240 outputs=4944 sole_word_bits=3327489 table_bits=297367764
+q=4 K=2 W=26 reachable=24240 live=6750 bad=60 outputs=1476 sole_word_bits=1020086 table_bits=729058946
+q=4 K=3 W=26 reachable=101808 live=28350 bad=252 outputs=6228 sole_word_bits=4291782 table_bits=729238524

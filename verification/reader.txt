@@ -1,0 +1,1 @@
+packed reader: 1024 machines, 65536 decisions, 47040 accepting

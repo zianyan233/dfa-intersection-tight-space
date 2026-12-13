@@ -1,0 +1,25 @@
+{
+  "status": "SOLVED",
+  "scope": "Tight nondeterministic space bounds and worst-case witness lengths for intersection of an unbounded list of explicit complete binary DFAs. This quantitative improvement does not solve the fixed-k unconditional time question in Wehar §7. The status refers to the stated bounds, not a named open problem.",
+  "headline": "Tight nondeterministic space bounds for intersection of explicit binary automata",
+  "theorems": [
+    "With total locally numbered bit length n, nondeterministic O(n loglog n / log n) space and no nondeterministic o(n loglog n / log n) algorithm.",
+    "With total number N of states, nondeterministic O(N (loglog N)^2 / log N) space and no nondeterministic o(N (loglog N)^2 / log N) algorithm.",
+    "At each budget the maximum shortest-word length is exponential in the corresponding scale, even under the singleton restriction.",
+    "By Williams's simulation, no deterministic multitape time o(n^2 (loglog n)^2 / (log n)^3)."
+  ],
+  "lean_files": [
+    "lean/Bank.lean"
+  ],
+  "lean_scope": "Finite register, checker, decoder, conditional trace interfaces, counter, reachability counting, packing and parameter inequalities. No end-to-end formalization of Turing resource bounds, transducer uniformity, asymptotics or external simulation.",
+  "verify_cmd": [
+    "sha256sum -c SHA256SUMS",
+    "python3 verification/check.py",
+    "python3 verification/reader.py",
+    "python3 verification/controller.py",
+    "lake update",
+    "lake exe cache get",
+    "lake env lean -j1 -DwarningAsError=true lean/Bank.lean"
+  ],
+  "review": "Independent technical review of the proof and reproducibility checks, not journal peer review. See REVIEW.md."
+}

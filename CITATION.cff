@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+type: software
+title: "Tight nondeterministic space bounds for intersection of explicit binary automata"
+message: "Please cite the preprint and the verification materials if you use this work."
+authors:
+  - family-names: Wang
+    given-names: Yuanhongde
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+version: "1.1.0"
+license: MIT
+keywords:
+  - finite automata
+  - intersection nonemptiness
+  - space complexity
+  - formal verification
+preferred-citation:
+  type: unpublished
+  title: "Tight nondeterministic space bounds for intersection of explicit binary automata"
+  authors:
+    - family-names: Wang
+      given-names: Yuanhongde
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  notes: "Preprint with Lean 4 proofs and exact verification scripts."
