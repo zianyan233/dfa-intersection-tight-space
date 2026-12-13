@@ -1,5 +1,7 @@
 # Tight nondeterministic space bounds for intersection of explicit binary automata
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25144961.svg)](https://doi.org/10.5281/zenodo.25144961)
+
 [Preprint (PDF)](paper/main.pdf) · [Source](paper/main.tex) · [Lean core](lean/Bank.lean) · [Exact checks](verification/check.py) · [Proof audit](AUDIT.md) · [Independent reproducibility review](REVIEW.md)
 
 **Scope:** Tight nondeterministic space bounds and worst-case witness lengths for explicit complete binary DFA intersection with a growing number of inputs. This does **not** solve the [fixed-k unconditional time question in Wehar §7](https://arxiv.org/pdf/2512.00297v2#page=12) and is not a claim to solve a named open problem.
